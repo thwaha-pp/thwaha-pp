@@ -1,0 +1,42 @@
+{
+  "username": "thwaha-pp",
+  "name": "thwaha",
+  "role": "CS Student | Turning curiosity into code",
+  "location": "Malappuram, Kerala, India",
+  "about": [
+    ["feat: building things that solve real problems", "today"],
+    ["learn: exploring software, hardware and everything in between", "this week"],
+    ["ship: turning side projects into reality", "recently"],
+    ["init: began my journey into the world of code", "2024"]
+  ],
+  "stack": ["C", "C++", "Python", "HTML5", "CSS3", "JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Tailwind CSS", "Supabase", "Git", "GitHub", "Vercel", "Visual Studio Code"],
+  "projects": [
+    {
+      "name": "NotCooked",
+      "url": "https://not-cooked-yxdy.vercel.app/",
+      "description": "A student-focused academic task management platform that makes deadlines less chaotic.",
+      "language": "TypeScript",
+      "tags": ["Next.js", "Supabase", "EdTech"]
+    },
+    {
+      "name": "VIVOSPORTS",
+      "url": "https://www.vivosports.live/",
+      "description": "A sports-focused web platform for match updates and live sports information.",
+      "language": "JavaScript",
+      "tags": ["Web Development", "Football", "Sports"]
+    },
+    {
+      "name": "JoinVivo",
+      "url": "https://thwaha-pp.github.io/joinvivo/",
+      "description": "A fast, responsive, framework-free social hub connecting the VIVOSPORTS community across multiple platforms.",
+      "language": "CSS",
+      "tags": ["HTML5", "CSS3", "JavaScript"]
+    }
+  ],
+  "links": {
+    "Instagram": "https://www.instagram.com/thwaaahha/",
+    "GitHub": "https://github.com/thwaha-pp",
+    "LinkedIn": "https://www.linkedin.com/in/muhammed-thwaha-pp-1545b8447/",
+    "Email": "mailto:mhdthwahapp@gmail.com"
+  }
+}
