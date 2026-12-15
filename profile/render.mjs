@@ -8,8 +8,28 @@ import { XMLValidator } from 'fast-xml-parser'
 const config = JSON.parse(await readFile('profile/config.json'))
 const fontDir = 'node_modules/@fontsource/jetbrains-mono/'
 const font = await readFile(fontDir + 'files/jetbrains-mono-latin-600-normal.woff2')
-const photo = await sharp('profile/avatar.jpg').extract({ left: 172, top: 12, width: 970, height: 970 })
-  .resize(40,40).greyscale().raw().toBuffer()
+const crop = await sharp('profile/avatar.jpg').extract({ left: 172, top: 12, width: 970, height: 970 })
+  .greyscale().raw().toBuffer()
+// Exclude the white backdrop before averaging so it can't brighten the hairline.
+const photo = Array.from({length: 40 * 40}, (_, i) => {
+  const x = i % 40, y = Math.floor(i / 40)
+  const edge = n => Math.round(n * 970 / 40)
+  // Fine strands blend with white above the forehead. Reject those mixed highlights.
+  const cutoff = y < 11 || x >= 32 ? 155 : 246
+  let sum = 0, count = 0
+  for (let row = edge(y); row < edge(y + 1); row++) {
+    for (let col = edge(x); col < edge(x + 1); col++) {
+      const luminance = crop[row * 970 + col]
+      if (luminance < cutoff) {
+        sum += luminance
+        count++
+      }
+    }
+  }
+  if (count < (edge(x+1)-edge(x)) * (edge(y+1)-edge(y)) * 0.45) return null
+  const mean = sum / count
+  return [34, 74, 119, 156, 184, 209].filter(level => mean >= level).length
+})
 const range = n => Array.from({ length: n }, (_,i) => i)
 const noise = i => Math.abs(Math.sin(i * 41.37 + 19) * 9876) % 1
 const iso = d => d.toISOString().slice(0,10)
@@ -42,8 +62,8 @@ for (const dark of [false,true]) {
     ? '#0B1120 #1E304D #F0F6FF #91A8C9 #17243B #153E75 #1D60B5 #328CFF #75BCFF'
     : '#F0F6FF #CBDDF5 #0B1930 #526B8C #E0EAF7 #B8D5FF #75B3FF #328CFF #1255B8').split(' ')
   const strong = blue[4]
-  const shades = dark ? ['#153E75','#1D60B5','#2677DB',accent,'#75BCFF','#A2D2FF','#D5EAFF']
-    : ['#B8D5FF','#75B3FF',accent,'#206EDA','#1255B8','#103C82','#092659']
+  const shades = dark ? ['#163561','#1C4884','#235CA4','#2973CD',accent,'#509EFA','#73B5FF']
+    : ['#092659','#103C82','#1255B8','#206EDA',accent,'#65AAFF','#99C8FF']
   let body = '', letters = ''
   function rect(x,y,w,h,color,r=3) {
     body += '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'"/>'
@@ -101,9 +121,9 @@ ${body}</svg>`
     body = letters = ''
   }
 
-  photo.forEach((v,i)=>{
+  photo.forEach((tone,i)=>{
     const x=i%40, y=Math.floor(i/40)
-    square(34+x*9,31+y*9,7.7,v>247?blue[0]:shades[Math.min(6,Math.floor((247-v)/35))],(x+y)*14,'pop',1.6)
+    square(34+x*9,31+y*9,7.7,tone===null?blue[0]:shades[tone],(x+y)*14,'pop',1.6)
   })
   const name = [...config.name.toLowerCase()]
   const columns = name.length*6+3, step = Math.min(20,810/columns)
